@@ -329,6 +329,7 @@ install (FILES
 	LICENSE
 	NOTICE
 	contrib/99-ftdi-latency.rules
+	contrib/98-napi-gmac-txcsum.rules
 	${CMAKE_CURRENT_BINARY_DIR}/mbusgw-t2r.service
 	DESTINATION ${CMAKE_INSTALL_DOCDIR}
 )

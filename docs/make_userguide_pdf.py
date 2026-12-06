@@ -110,6 +110,7 @@
 #	03-DEC-2026	CLD	V.01-04ECO13: the version on the cover and the package names 1.4.13.
 #	03-DEC-2026	RRL	V.01-04ECO14: DEVOPNERR errno 13 - an adapter back at run time without the rights is told once.
 #	04-DEC-2026	CLD	V.01-05: 3.4 the TELNET mode (consoles, BREAK), mbus-ctl SEND BREAK, the codes BRKSENT, BRKNODRAIN, BRKTMO, BRKLATE, CTLBRKSENT, CTLBRKLINE; the version on the cover and the package names 1.5.0.
+#	06-DEC-2026	CLD	Troubleshooting: a TCP client hangs on a NaPi/Rockchip board (the GMAC TX checksum) - 98-napi-gmac-txcsum.rules.
 #--
 import sys
 
@@ -1018,6 +1019,11 @@ def s_pack_en ():
 				'to /etc/udev/rules.d/, run sudo udevadm control --reload &amp;&amp; sudo udevadm '
 				'trigger --subsystem-match=usb-serial; cat /sys/bus/usb-serial/devices/ttyUSB0/'
 				'latency_timer must print 1.'),
+			('A TCP client hangs for seconds (or for good) in the middle of an exchange, on a NaPi board (Rockchip GMAC, stmmac)', 'The '
+				'network card of the board computed a wrong TCP checksum for a frame: the peer drops it and every retransmission '
+				'(ss -tni shows the send queue full and backoff growing; nstat -az TcpInCsumErrors grows on the '
+				'RECEIVING side, on a stmmac board also ethtool -S end0 | grep mmc_rx_tcp_err). Copy /usr/share/doc/mbusgw-t2r/98-napi-gmac-txcsum.rules to /etc/udev/rules.d/ and reboot, or now: '
+				'sudo ethtool -K end0 tx off.'),
 			('%T2R-W-FRAMETMO, ...', 'The answer started but never finished: a very slow or hanging '
 				'device. Raise iotmo; check the cable.'),
 			('%T2R-W-LATEANS, ... after NOANSWER', 'The device answered, but later than iotmo; the answer '
@@ -1736,6 +1742,11 @@ def s_pack_ru ():
 				'в /etc/udev/rules.d/, выполните sudo udevadm control --reload &amp;&amp; sudo udevadm '
 				'trigger --subsystem-match=usb-serial; cat /sys/bus/usb-serial/devices/ttyUSB0/'
 				'latency_timer должна напечатать 1.'),
+			('TCP-клиент зависает на секунды (или навсегда) посреди обмена, на плате NaPi (GMAC Rockchip, stmmac)', 'Сетевая карта '
+				'платы посчитала неверную контрольную сумму TCP для кадра: получатель отбрасывает его и каждый повтор '
+				'(ss -tni показывает полную очередь отправки и растущий backoff; nstat -az TcpInCsumErrors растёт на '
+				'ПРИНИМАЮЩЕЙ стороне, на плате stmmac также ethtool -S end0 | grep mmc_rx_tcp_err). Скопируйте /usr/share/doc/mbusgw-t2r/98-napi-gmac-txcsum.rules в /etc/udev/rules.d/ и '
+				'перезагрузите, или сразу: sudo ethtool -K end0 tx off.'),
 			('%T2R-W-FRAMETMO, ...', 'Ответ начался, но не завершился: очень медленное или '
 				'зависшее устройство. Увеличьте iotmo; проверьте кабель.'),
 			('%T2R-W-LATEANS, ... после NOANSWER', 'Устройство ответило, но позже iotmo; ответ выброшен. '

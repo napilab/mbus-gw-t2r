@@ -21,7 +21,7 @@
 #       23-NOV-2026     CLD     V.01-04ECO02: the .deb maintainer scripts are checked by tests/package_scripts_test.sh only.
 #       25-NOV-2026     CLD     V.01-04ECO04: one more build - Debian 13 (GCC 14) in a container, as root.
 #       29-NOV-2026     CLD     V.01-04ECO08: ctest - the parse of <chars>, <bind> and the mbus-ctl selector, the old code
-#                               against the $SCAN_FAO one (StarLet 1.9.1; the clone of StarLet is its HEAD).
+#                               against the $SCAN_FAO one (StarLet 1.9.1, now 1.9.2 or newer; the clone of StarLet is its HEAD).
 #--
 
 name: ci

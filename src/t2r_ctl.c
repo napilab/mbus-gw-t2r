@@ -1,6 +1,6 @@
 #define	__MODULE__	"T2R-CTL"
-#define	__IDENT__	"V.01-05"
-#define	__REV__		"01.05.00"
+#define	__IDENT__	"V.01-05ECO01"
+#define	__REV__		"01.05.01"
 
 /*
 **++
@@ -77,6 +77,10 @@
 **
 **	04-DEC-2026	CLD	V.01-05 / REV: 01.05.00 - SEND_BREAK (s_ctl_send_break(), t2r$tty_send_break() of T2R-TTY): a
 **				BREAK to a serial line, chosen by its device or line number; the MODE of a TELNET listener.
+**
+**	07-DEC-2026	RRL	V.01-05ECO01 / REV: 01.05.01 - s_ctl_fail(): a cut REASON is at most sizeof(l_text) - 1
+**				octets (was sizeof(l_text): the NUL of vsnprintf() went out with it), a failed vsnprintf()
+**				gives an empty REASON (TheWorks 49-100).
 **--
 */
 
@@ -257,10 +261,11 @@ int	l_cut = a_ans->cut, l_len;
 	l_len = vsnprintf(l_text, sizeof(l_text), a_fmt, l_ap);
 	va_end(l_ap);
 
-	l_len = $MIN(l_len, T2R$K_CTL_RECMAX / 2 );				/* Validate lenth of the text data in the buffer */
+	l_len = $RANGE(l_len, 0, (int) sizeof(l_text) - 1);			/* vsnprintf() tells the whole length	*/
+										/* (or -1): no NUL goes to REASON	*/
 
 	a_ans->cut = 0;								/* The room for it is kept by s_ctl_rec() */
-	s_ctl_put(a_ans, T2R$K_CTL_TAG_REASON, TAG$K_BBLOCK, l_text, l_len);
+	s_ctl_put(a_ans, T2R$K_CTL_TAG_REASON, TAG$K_BBLOCK, l_text, (unsigned) l_len);
 	a_ans->cut = l_cut;
 
 	return	STS$K_ERROR;

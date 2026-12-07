@@ -1,6 +1,6 @@
 #define	__MODULE__	"T2R-MAIN"
-#define	__IDENT__	"V.01-05"
-#define	__REV__		"01.05.00"
+#define	__IDENT__	"V.01-05ECO01"
+#define	__REV__		"01.05.01"
 
 /*
 **++
@@ -347,6 +347,10 @@
 **				client is a BREAK of the line ($T2R_RELAY(): every RAW rule holds for it); .brklock/.brkcond of a serial
 **				are set up here. T2R-TTY, T2R-NET, T2R-CTL (SEND BREAK of the control channel),
 **				MBUS-CTL (mbus-ctl SEND BREAK), T2R-MODBUS (no code change) - all V.01-05.
+**
+**	07-DEC-2026	RRL	V.01-05ECO01 / REV: 01.05.01 (package version 1.5.1) - s_chars_parse(): the speed is checked by
+**				$ISINRANGE() (TheWorks 49-125): since StarLet 1.9.2 it compares in 64 bits with the sign of each
+**				operand, the uint32_t speed is not cut to int any more; StarLet 1.9.2 at least (CMakeLists.txt).
 **--
 */
 
@@ -786,7 +790,7 @@ int	l_sts;
 		return	snprintf(a_why, a_whysz, "column %u of the value: %s; expected \"speed, data bits, parity, stop bits\"",
 				s_rawcol(a_raw, a_rawlen, l_pos), s_scan_why(l_sts)), STS$K_ERROR;
 
-	if ( (l_speed < T2R$K_BAUD_MIN) || (l_speed > T2R$K_BAUD_MAX) )		/* Not $ISINRANGE(): it takes an int */
+	if ( !$ISINRANGE(l_speed, T2R$K_BAUD_MIN, T2R$K_BAUD_MAX) )			/* 64-bit compare since StarLet 1.9.2 */
 		return	snprintf(a_why, a_whysz, "speed %u is out of range %d..%d", l_speed, T2R$K_BAUD_MIN, T2R$K_BAUD_MAX), STS$K_ERROR;
 
 	*a_speed = (int) l_speed;

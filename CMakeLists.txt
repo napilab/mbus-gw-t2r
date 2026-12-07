@@ -149,6 +149,9 @@
 #	03-DEC-2026	CLD	V.01-04ECO13: the package version 1.4.13 (t2r_main.c, no change here).
 #
 #	04-DEC-2026	CLD	V.01-05: the package version 1.5.0 (t2r_main.c, no change here).
+#
+#	07-DEC-2026	RRL	V.01-05ECO01: StarLet 1.9.2 at least - the speed of <chars> is checked by its 64-bit
+#				$ISINRANGE (TheWorks 49-125); the package version 1.5.1 (t2r_main.c).
 #--
 
 cmake_minimum_required (VERSION 3.10)
@@ -190,10 +193,11 @@ set ( CMAKE_COLOR_MAKEFILE   ON )
 #   StarLet first: yaLIBCFG finds it too (find_dependency(StarLet 1.7)), and the first one found makes the
 #   imported target StarLet::starlet - an older StarLet earlier in CMAKE_PREFIX_PATH would win otherwise.
 #
-find_package(StarLet 1.9.1 REQUIRED)					# The installed UTILITY$ROUTINES package,
-									# see README.md how to install it; 1.9.1 at least:
+find_package(StarLet 1.9.2 REQUIRED)					# The installed UTILITY$ROUTINES package,
+									# see README.md how to install it; 1.9.2 at least:
 									# <chars>, <bind> and the selector of mbus-ctl are
-									# parsed by its $SCAN_FAO (V.01-04ECO08)
+									# parsed by its $SCAN_FAO (1.9.1, V.01-04ECO08), the
+									# 64-bit $ISINRANGE (1.9.2, V.01-05ECO01)
 message (STATUS "StarLet: ${StarLet_VERSION} from ${StarLet_DIR}")
 
 #

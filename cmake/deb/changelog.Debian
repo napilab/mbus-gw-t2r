@@ -1,3 +1,12 @@
+mbusgw-t2r (1.5.1-1) unstable; urgency=medium
+
+  * V.01-05ECO01: a REASON of an mbus-ctl answer which had to be cut no
+    longer carries a NUL octet at its end (T2R-CTL, TheWorks 49-100); the
+    line speed is checked by $ISINRANGE, StarLet 1.9.2 or newer is
+    required (T2R-MAIN, TheWorks 49-125).
+
+ -- StarLet Squad <zator@yandex.ru>  Mon, 07 Dec 2026 12:00:00 +0000
+
 mbusgw-t2r (1.5.0-1) unstable; urgency=medium
 
   * V.01-05: the BREAK of a serial line, for the consoles of routers, VAX

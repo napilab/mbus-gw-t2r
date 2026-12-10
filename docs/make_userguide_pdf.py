@@ -112,6 +112,7 @@
 #	04-DEC-2026	CLD	V.01-05: 3.4 the TELNET mode (consoles, BREAK), mbus-ctl SEND BREAK, the codes BRKSENT, BRKNODRAIN, BRKTMO, BRKLATE, CTLBRKSENT, CTLBRKLINE; the version on the cover and the package names 1.5.0.
 #	06-DEC-2026	CLD	Troubleshooting: a TCP client hangs on a NaPi/Rockchip board (the GMAC TX checksum) - 98-napi-gmac-txcsum.rules.
 #	07-DEC-2026	CLD	V.01-05ECO01: the version on the cover and the package names 1.5.1.
+#	08-DEC-2026	CLD	V.01-05ECO02: the packages install the GMAC TX checksum rule themselves (the troubleshooting row, EN, RU); the package names 1.5.2.
 #--
 import sys
 
@@ -142,7 +143,7 @@ pdfmetrics.registerFont(TTFont('MonoB',   FDIR + 'DejaVuSansMono-Bold.ttf'))
 PAGE_W, PAGE_H = A4
 LM, RM, TM, BM = 25*mm, 22*mm, 22*mm, 22*mm
 
-VERSION   = 'V.01-05ECO01'
+VERSION   = 'V.01-05ECO02'
 PUBDATE_EN = 'December 2026'
 PUBDATE_RU = 'Декабрь 2026'
 ORG       = 'NaPi World & StarLet Squad collaboration'
@@ -888,8 +889,8 @@ def s_pack_en ():
 		   '<font face="Mono">/etc/openwrt_release</font>): <font face="Mono">.ipk</font> for OpenWrt '
 		   '24.10, <font face="Mono">.apk</font> for OpenWrt 25.12. The package needs nothing else, the '
 		   'router needs no network:'),
-		 C('# opkg install ./mbusgw-t2r_1.5.1-*_mipsel_24kc.ipk\n'
-		   '# apk add --allow-untrusted ./mbusgw-t2r_1.5.1-*_mipsel_24kc.apk'),
+		 C('# opkg install ./mbusgw-t2r_1.5.2-*_mipsel_24kc.ipk\n'
+		   '# apk add --allow-untrusted ./mbusgw-t2r_1.5.2-*_mipsel_24kc.apk'),
 		 P('The files are at other places than on Debian: the program is '
 		   '<font face="Mono">/usr/sbin/mbusgw-t2r</font>, the settings file is '
 		   '<font face="Mono">/etc/mbusgw-t2r/modbus-t2r_settings.conf</font>. The service is switched '
@@ -1023,8 +1024,9 @@ def s_pack_en ():
 			('A TCP client hangs for seconds (or for good) in the middle of an exchange, on a NaPi board (Rockchip GMAC, stmmac)', 'The '
 				'network card of the board computed a wrong TCP checksum for a frame: the peer drops it and every retransmission '
 				'(ss -tni shows the send queue full and backoff growing; nstat -az TcpInCsumErrors grows on the '
-				'RECEIVING side, on a stmmac board also ethtool -S end0 | grep mmc_rx_tcp_err). Copy /usr/share/doc/mbusgw-t2r/98-napi-gmac-txcsum.rules to /etc/udev/rules.d/ and reboot, or now: '
-				'sudo ethtool -K end0 tx off.'),
+				'RECEIVING side, on a stmmac board also ethtool -S end0 | grep mmc_rx_tcp_err). The .deb/.rpm from 1.5.2 on install the rule themselves (/usr/lib/udev/rules.d/98-mbusgw-t2r-gmac-txcsum.rules, '
+				'applied at once; ethtool must be there). Otherwise copy /usr/share/doc/mbusgw-t2r/98-napi-gmac-txcsum.rules to /etc/udev/rules.d/ and reboot, or now: '
+				'sudo ethtool -K end0 tx off. To keep the checksum of the card: sudo ln -s /dev/null /etc/udev/rules.d/98-mbusgw-t2r-gmac-txcsum.rules and remove a copy of 98-napi-gmac-txcsum.rules from /etc/udev/rules.d/.'),
 			('%T2R-W-FRAMETMO, ...', 'The answer started but never finished: a very slow or hanging '
 				'device. Raise iotmo; check the cable.'),
 			('%T2R-W-LATEANS, ... after NOANSWER', 'The device answered, but later than iotmo; the answer '
@@ -1616,8 +1618,8 @@ def s_pack_ru ():
 		   'строка <font face="Mono">DISTRIB_ARCH</font> в <font face="Mono">/etc/openwrt_release</font>): '
 		   '<font face="Mono">.ipk</font> для OpenWrt 24.10, <font face="Mono">.apk</font> для OpenWrt 25.12. '
 		   'Пакету больше ничего не нужно, сеть роутеру не нужна.'),
-		 C('# opkg install ./mbusgw-t2r_1.5.1-*_mipsel_24kc.ipk\n'
-		   '# apk add --allow-untrusted ./mbusgw-t2r_1.5.1-*_mipsel_24kc.apk'),
+		 C('# opkg install ./mbusgw-t2r_1.5.2-*_mipsel_24kc.ipk\n'
+		   '# apk add --allow-untrusted ./mbusgw-t2r_1.5.2-*_mipsel_24kc.apk'),
 		 P('Файлы лежат не там, где на Debian: программа — <font face="Mono">/usr/sbin/mbusgw-t2r</font>, '
 		   'файл настроек — <font face="Mono">/etc/mbusgw-t2r/modbus-t2r_settings.conf</font>. После '
 		   'установки служба выключена. Настройте файл настроек, затем включите службу и запустите её:'),
@@ -1746,8 +1748,9 @@ def s_pack_ru ():
 			('TCP-клиент зависает на секунды (или навсегда) посреди обмена, на плате NaPi (GMAC Rockchip, stmmac)', 'Сетевая карта '
 				'платы посчитала неверную контрольную сумму TCP для кадра: получатель отбрасывает его и каждый повтор '
 				'(ss -tni показывает полную очередь отправки и растущий backoff; nstat -az TcpInCsumErrors растёт на '
-				'ПРИНИМАЮЩЕЙ стороне, на плате stmmac также ethtool -S end0 | grep mmc_rx_tcp_err). Скопируйте /usr/share/doc/mbusgw-t2r/98-napi-gmac-txcsum.rules в /etc/udev/rules.d/ и '
-				'перезагрузите, или сразу: sudo ethtool -K end0 tx off.'),
+				'ПРИНИМАЮЩЕЙ стороне, на плате stmmac также ethtool -S end0 | grep mmc_rx_tcp_err). Пакеты .deb/.rpm начиная с 1.5.2 ставят правило сами (/usr/lib/udev/rules.d/98-mbusgw-t2r-gmac-txcsum.rules, '
+				'применяется сразу; нужен ethtool). Иначе скопируйте /usr/share/doc/mbusgw-t2r/98-napi-gmac-txcsum.rules в /etc/udev/rules.d/ и '
+				'перезагрузите, или сразу: sudo ethtool -K end0 tx off. Оставить расчёт картой: sudo ln -s /dev/null /etc/udev/rules.d/98-mbusgw-t2r-gmac-txcsum.rules и удалить копию 98-napi-gmac-txcsum.rules из /etc/udev/rules.d/.'),
 			('%T2R-W-FRAMETMO, ...', 'Ответ начался, но не завершился: очень медленное или '
 				'зависшее устройство. Увеличьте iotmo; проверьте кабель.'),
 			('%T2R-W-LATEANS, ... после NOANSWER', 'Устройство ответило, но позже iotmo; ответ выброшен. '

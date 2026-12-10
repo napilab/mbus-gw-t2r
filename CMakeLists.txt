@@ -152,6 +152,12 @@
 #
 #	07-DEC-2026	RRL	V.01-05ECO01: StarLet 1.9.2 at least - the speed of <chars> is checked by its 64-bit
 #				$ISINRANGE (TheWorks 49-125); the package version 1.5.1 (t2r_main.c).
+#
+#	08-DEC-2026	CLD	V.01-05ECO02: the package version 1.5.2 - the packages install the GMAC TX checksum
+#				rule contrib/98-napi-gmac-txcsum.rules as /usr/lib/udev/rules.d/98-mbusgw-t2r-gmac-txcsum.rules
+#				(T2R_UDEV_GMAC_TXCSUM, by default as T2R_SYSTEMD_UNIT at the first configure); postinst/%post apply it to the interfaces
+#				of rk_gmac-dwmac at once; the .deb recommends, the .rpm suggests ethtool (TheWorks 49-124);
+#				README.md: the text lost by 6c4dcab is back (with the StarLet 1.9.2 of ECO01).
 #--
 
 cmake_minimum_required (VERSION 3.10)
@@ -381,6 +387,17 @@ if (T2R_SYSTEMD_UNIT)
 
 endif ()
 
+#	The GMAC TX checksum rule of the Rockchip boards (NaPi: the TCP checksum of the card is now and then
+#	wrong, see the rule file) goes to the udev directory of the system for the packages: it acts only
+#	on an interface of rk_gmac-dwmac. The name is of this package - net2serial may install its own
+#	copy next to it. /etc/udev/rules.d/<the same name> -> /dev/null masks it.
+option (T2R_UDEV_GMAC_TXCSUM "Install the GMAC TX checksum udev rule (for the .deb and .rpm packages)" ${T2R_SYSTEMD_UNIT})
+
+if (T2R_UDEV_GMAC_TXCSUM)
+	install (FILES contrib/98-napi-gmac-txcsum.rules DESTINATION /usr/lib/udev/rules.d
+		RENAME 98-mbusgw-t2r-gmac-txcsum.rules)
+endif ()
+
 #	'make uninstall' leaves the configuration files in place.
 add_custom_target (uninstall
 	COMMAND ${CMAKE_COMMAND} -DT2R_CONFDIR=${T2R_CONFDIR} -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/uninstall.cmake
@@ -436,6 +453,9 @@ set (CPACK_DEBIAN_PACKAGE_CONTROL_EXTRA
 	${CMAKE_CURRENT_SOURCE_DIR}/cmake/deb/postrm
 )
 set (CPACK_DEBIAN_PACKAGE_CONTROL_STRICT_PERMISSION ON)
+if (T2R_UDEV_GMAC_TXCSUM)
+	set (CPACK_DEBIAN_PACKAGE_RECOMMENDS	"ethtool")		# the GMAC TX checksum rule runs it
+endif ()
 
 #	A cross build names the architecture of the package: dpkg of the build host would give its own
 set (T2R_DEB_ARCH "" CACHE STRING "The Debian architecture of the .deb of a cross build (armhf, mips, mipsel, mips64el)")
@@ -476,7 +496,11 @@ set (CPACK_RPM_USER_FILELIST
 if (T2R_SYSTEMD_UNIT)
 	list (APPEND CPACK_RPM_USER_FILELIST "%attr(0644,root,root) /usr/lib/systemd/system/mbusgw-t2r.service")
 endif ()
-set (CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION "/usr/lib/systemd;/usr/lib/systemd/system;/usr/sbin;/usr/share/man;/usr/share/man/man8")
+if (T2R_UDEV_GMAC_TXCSUM)
+	list (APPEND CPACK_RPM_USER_FILELIST "%attr(0644,root,root) /usr/lib/udev/rules.d/98-mbusgw-t2r-gmac-txcsum.rules")
+	set (CPACK_RPM_PACKAGE_SUGGESTS	"ethtool")		# the GMAC TX checksum rule runs it
+endif ()
+set (CPACK_RPM_EXCLUDE_FROM_AUTO_FILELIST_ADDITION "/usr/lib/systemd;/usr/lib/systemd/system;/usr/lib/udev;/usr/lib/udev/rules.d;/usr/sbin;/usr/share/man;/usr/share/man/man8")
 
 #	A cross build names the architecture of the package (x86_64, armv7hl, aarch64, mips, mipsel,
 #	mips64el) - CPack takes the one of the build host otherwise. The binary is of a foreign

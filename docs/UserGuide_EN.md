@@ -391,8 +391,8 @@ architecture is the `DISTRIB_ARCH` line of `/etc/openwrt_release`): `.ipk` for O
 `.apk` for OpenWrt 25.12. The package needs nothing else, the router needs no network:
 
 ```
-# opkg install ./mbusgw-t2r_1.5.1-*_mipsel_24kc.ipk
-# apk add --allow-untrusted ./mbusgw-t2r_1.5.1-*_mipsel_24kc.apk
+# opkg install ./mbusgw-t2r_1.5.2-*_mipsel_24kc.ipk
+# apk add --allow-untrusted ./mbusgw-t2r_1.5.2-*_mipsel_24kc.apk
 ```
 
 The files are at other places than on Debian: the program is `/usr/sbin/mbusgw-t2r`, the
@@ -527,7 +527,7 @@ dislikes.**
 
 | You see | What it means | What to do |
 |---------|---------------|------------|
-| A TCP client hangs for seconds (or for good) in the middle of an exchange, on a NaPi board (Rockchip GMAC, stmmac); `ss -tni` shows the send queue full and `backoff:` growing | The network card of the board computed a wrong TCP checksum for a frame: the peer drops it and every retransmission (`nstat -az TcpInCsumErrors` grows on the RECEIVING side, on a stmmac board also `ethtool -S end0 \| grep mmc_rx_tcp_err`) | install `98-napi-gmac-txcsum.rules` (in the docs directory) into `/etc/udev/rules.d/` and reboot, or now: `sudo ethtool -K end0 tx off` |
+| A TCP client hangs for seconds (or for good) in the middle of an exchange, on a NaPi board (Rockchip GMAC, stmmac); `ss -tni` shows the send queue full and `backoff:` growing | The network card of the board computed a wrong TCP checksum for a frame: the peer drops it and every retransmission (`nstat -az TcpInCsumErrors` grows on the RECEIVING side, on a stmmac board also `ethtool -S end0 \| grep mmc_rx_tcp_err`) | the `.deb`/`.rpm` from 1.5.2 on install the rule themselves (`/usr/lib/udev/rules.d/98-mbusgw-t2r-gmac-txcsum.rules`, applied at once) - `ethtool` must be there; otherwise install `98-napi-gmac-txcsum.rules` (in the docs directory) into `/etc/udev/rules.d/` and reboot, or now: `sudo ethtool -K end0 tx off`. To keep the checksum of the card: `sudo ln -s /dev/null /etc/udev/rules.d/98-mbusgw-t2r-gmac-txcsum.rules` and remove a copy of `98-napi-gmac-txcsum.rules` from `/etc/udev/rules.d/` |
 | `%T2R-E-DEVOPNERR, Cannot open the device </dev/ttyUSB0>, errno: 2` | errno 2 = the file does not exist: the adapter is unplugged or the name is wrong | `dmesg \| tail` after plugging the adapter; fix `device` in the settings. Since X.00-13ECO09 the TCP port is opened anyway (`DEVABSENT`), the device is tried every second |
 | `%T2R-E-DEVLOST, [...] tcflush(), errno: 5 --- the device is lost, it will be reopened every 1000 msec` (or `writev()`, `read()`, `hangup`) | The USB adapter has gone: unplugged, a hub reset, a power dip; the clients get the exception 10 | nothing, if it comes back: `DEVREADY` follows. If not: `dmesg \| tail`; check the cable and the power; if it came back under another `ttyUSB` number, use a permanent name (section 3.1) |
 | `%T2R-W-DEVABSENT, Device <...> is absent --- it will be opened every 1000 msec ...` | At the start the serial port was not there or was busy (the line above says why); its TCP port works and answers the exception 10 | plug in the adapter --- `DEVREADY` follows; or fix `device` in the settings |

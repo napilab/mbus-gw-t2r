@@ -232,8 +232,11 @@ $ sudo make install
 в самом файле правила и в руководстве пользователя, раздел *Траблшутинг*).
 
 **Платы NaPi с Ethernet GMAC Rockchip** (драйвер `stmmac`; найдено на NAPI-C, другие платы с этим драйвером
-тоже могут быть подвержены): поставьте правило udev, которое отключает расчёт контрольной суммы TCP сетевой картой
-при передаче --- она время от времени неверна, и TCP-соединение тогда зависает на секунды или навсегда. Нужен `ethtool`:
+тоже могут быть подвержены): контрольная сумма TCP, которую сетевая карта считает при передаче, время от времени
+неверна, и TCP-соединение тогда зависает на секунды или навсегда. Правило udev `98-napi-gmac-txcsum.rules` поручает
+её расчёт ядру; правило вызывает `ethtool`, он должен быть установлен (`.deb` его только рекомендует). Пакеты `.deb`
+и `.rpm` ставят само правило (как `/usr/lib/udev/rules.d/98-mbusgw-t2r-gmac-txcsum.rules`, на такой плате оно сразу и
+применяется); после `make install`:
 `sudo cp /usr/local/share/doc/mbusgw-t2r/98-napi-gmac-txcsum.rules /etc/udev/rules.d/` и перезагрузка (подробности
 в самом файле правила и в руководстве пользователя, раздел *Траблшутинг*).
 
@@ -270,7 +273,7 @@ glibc 2.34 или новее (проверены на Debian 12, Debian 13 и Ub
 `mbusgw-t2r.service` — она ставится **выключенной**: сначала настройте файл настроек:
 
 ```
-$ sudo apt install ./mbusgw-t2r_1.5.1-1_arm64.deb
+$ sudo apt install ./mbusgw-t2r_1.5.2-1_arm64.deb
 $ sudo nano /etc/mbusgw-t2r/modbus-t2r_settings.conf
 $ sudo systemctl enable --now mbusgw-t2r
 ```
@@ -300,7 +303,7 @@ glibc 2.34 или новее. Перед релизом он лишь запус
 выключенной:
 
 ```
-$ sudo dnf install ./mbusgw-t2r-1.5.1-1.x86_64.rpm
+$ sudo dnf install ./mbusgw-t2r-1.5.2-1.x86_64.rpm
 $ sudo nano /etc/mbusgw-t2r/modbus-t2r_settings.conf
 $ sudo systemctl enable --now mbusgw-t2r
 ```
@@ -319,8 +322,8 @@ big-endian), `mipsel_24kc` (ramips: MT7621, MT7628/MT7688), `aarch64_cortex-a53`
 сеть роутеру для установки не нужна:
 
 ```
-# opkg install ./mbusgw-t2r_1.5.1-*_mipsel_24kc.ipk			# OpenWrt 24.10
-# apk add --allow-untrusted ./mbusgw-t2r_1.5.1-*_mipsel_24kc.apk	# OpenWrt 25.12
+# opkg install ./mbusgw-t2r_1.5.2-*_mipsel_24kc.ipk			# OpenWrt 24.10
+# apk add --allow-untrusted ./mbusgw-t2r_1.5.2-*_mipsel_24kc.apk	# OpenWrt 25.12
 ```
 
 Пакет ставит шлюз в `/usr/sbin/mbusgw-t2r`, настройки — в `/etc/mbusgw-t2r/`, службу procd —

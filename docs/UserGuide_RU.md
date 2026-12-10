@@ -390,8 +390,8 @@ $ mbpoll -a 1 -r 1 -c 3 -1 127.0.0.1 -p 502
 Пакету больше ничего не нужно, сеть роутеру не нужна:
 
 ```
-# opkg install ./mbusgw-t2r_1.5.1-*_mipsel_24kc.ipk
-# apk add --allow-untrusted ./mbusgw-t2r_1.5.1-*_mipsel_24kc.apk
+# opkg install ./mbusgw-t2r_1.5.2-*_mipsel_24kc.ipk
+# apk add --allow-untrusted ./mbusgw-t2r_1.5.2-*_mipsel_24kc.apk
 ```
 
 Файлы лежат не там, где на Debian: программа — `/usr/sbin/mbusgw-t2r`, файл настроек —
@@ -526,7 +526,7 @@ Total: 2 connection(s)
 
 | Вы видите | Что это значит | Что делать |
 |-----------|----------------|------------|
-| TCP-клиент зависает на секунды (или навсегда) посреди обмена, на плате NaPi (GMAC Rockchip, stmmac); `ss -tni` показывает полную очередь отправки и растущий `backoff:` | Сетевая карта платы посчитала неверную контрольную сумму TCP для кадра: получатель отбрасывает его и каждый повтор (`nstat -az TcpInCsumErrors` растёт на ПРИНИМАЮЩЕЙ стороне, на плате stmmac также `ethtool -S end0 \| grep mmc_rx_tcp_err`) | поставьте `98-napi-gmac-txcsum.rules` (в каталоге документации) в `/etc/udev/rules.d/` и перезагрузите, или сразу: `sudo ethtool -K end0 tx off` |
+| TCP-клиент зависает на секунды (или навсегда) посреди обмена, на плате NaPi (GMAC Rockchip, stmmac); `ss -tni` показывает полную очередь отправки и растущий `backoff:` | Сетевая карта платы посчитала неверную контрольную сумму TCP для кадра: получатель отбрасывает его и каждый повтор (`nstat -az TcpInCsumErrors` растёт на ПРИНИМАЮЩЕЙ стороне, на плате stmmac также `ethtool -S end0 \| grep mmc_rx_tcp_err`) | пакеты `.deb`/`.rpm` начиная с 1.5.2 ставят правило сами (`/usr/lib/udev/rules.d/98-mbusgw-t2r-gmac-txcsum.rules`, применяется сразу) - нужен `ethtool`; иначе поставьте `98-napi-gmac-txcsum.rules` (в каталоге документации) в `/etc/udev/rules.d/` и перезагрузите, или сразу: `sudo ethtool -K end0 tx off`. Оставить расчёт картой: `sudo ln -s /dev/null /etc/udev/rules.d/98-mbusgw-t2r-gmac-txcsum.rules` и удалить копию `98-napi-gmac-txcsum.rules` из `/etc/udev/rules.d/` |
 | `%T2R-E-DEVOPNERR, Cannot open the device </dev/ttyUSB0>, errno: 2` | errno 2 = файла нет: адаптер выдернут или имя неверное | `dmesg \| tail` после втыкания адаптера; поправьте `device` в настройках. С X.00-13ECO09 TCP-порт всё равно открывается (`DEVABSENT`), устройство пробуется раз в секунду |
 | `%T2R-E-DEVLOST, [...] tcflush(), errno: 5 --- the device is lost, it will be reopened every 1000 msec` (или `writev()`, `read()`, `hangup`) | USB-адаптер пропал: выдернут, сброс хаба, просадка питания; клиенты получают исключение 10 | ничего, если он вернётся: следом будет `DEVREADY`. Если нет: `dmesg \| tail`; проверьте кабель и питание; если он вернулся под другим номером `ttyUSB` --- используйте постоянное имя (раздел 3.1) |
 | `%T2R-W-DEVABSENT, Device <...> is absent --- it will be opened every 1000 msec ...` | При старте последовательного порта не было или он был занят (почему --- в строке выше); его TCP-порт работает и отвечает исключением 10 | подключите адаптер --- следом будет `DEVREADY`; или поправьте `device` в настройках |

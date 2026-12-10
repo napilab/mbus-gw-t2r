@@ -1,6 +1,6 @@
 #define	__MODULE__	"T2R-MAIN"
-#define	__IDENT__	"V.01-05ECO01"
-#define	__REV__		"01.05.01"
+#define	__IDENT__	"V.01-05ECO02"
+#define	__REV__		"01.05.02"
 
 /*
 **++
@@ -351,6 +351,10 @@
 **	07-DEC-2026	RRL	V.01-05ECO01 / REV: 01.05.01 (package version 1.5.1) - s_chars_parse(): the speed is checked by
 **				$ISINRANGE() (TheWorks 49-125): since StarLet 1.9.2 it compares in 64 bits with the sign of each
 **				operand, the uint32_t speed is not cut to int any more; StarLet 1.9.2 at least (CMakeLists.txt).
+**
+**	08-DEC-2026	CLD	V.01-05ECO02 / REV: 01.05.02 (package version 1.5.2) - the revision of the package: the .deb and .rpm
+**				install the GMAC TX checksum udev rule of the Rockchip boards and apply it (TheWorks 49-124); no change
+**				in this module.
 **--
 */
 

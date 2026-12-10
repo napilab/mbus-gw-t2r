@@ -1,3 +1,18 @@
+mbusgw-t2r (1.5.2-1) unstable; urgency=medium
+
+  * V.01-05ECO02: the package installs the udev rule
+    /usr/lib/udev/rules.d/98-mbusgw-t2r-gmac-txcsum.rules and applies it at
+    once: on a board with the Rockchip GMAC Ethernet (rk_gmac-dwmac) the
+    TCP checksum on transmit is computed by the kernel - the one of the
+    card is now and then wrong and a TCP connection stalls. It needs
+    ethtool (recommended). /etc/udev/rules.d/<the same name> -> /dev/null
+    masks the rule (and a hand-installed 98-napi-gmac-txcsum.rules there
+    has to go too).
+  * README.md: the text lost on 6 December (the udev rule change) is
+    back, with the StarLet 1.9.2 requirement of V.01-05ECO01.
+
+ -- StarLet Squad <zator@yandex.ru>  Tue, 08 Dec 2026 12:00:00 +0000
+
 mbusgw-t2r (1.5.1-1) unstable; urgency=medium
 
   * V.01-05ECO01: a REASON of an mbus-ctl answer which had to be cut no
